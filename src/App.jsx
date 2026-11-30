@@ -13817,8 +13817,21 @@ function BoxScoreEntry({ onClose, captainTeam="", preloadGame=null }) {
       setHomeBat(homeB.length?homeB.map(toB):initBatters(g.home_team));
       setAwayPit(awayP.length?awayP.map(toP):[blankPitcher()]);
       setHomePit(homeP.length?homeP.map(toP):[blankPitcher()]);
-      setAwayStatMode(awayB.length ? "full" : "simple");
-      setHomeStatMode(homeB.length ? "full" : "simple");
+      // Load in FULL stat mode for league games so a captain/admin re-opening a
+      // score-only game can actually ADD player stats. Previously a side with no
+      // batting loaded as "simple", which HIDES the per-player stat grid — so a
+      // score-only game that someone re-opened to add stats gave them no way to
+      // enter them (they'd just re-save the score). Matches the manager report.
+      // Tournament games stay one-sided (Diamond Classics side full, opp score-only).
+      if (tournName) {
+        const dcAway = (g.away_team||"").toLowerCase().includes("diamond classics");
+        const dcHome = (g.home_team||"").toLowerCase().includes("diamond classics");
+        setAwayStatMode(dcAway ? "full" : (dcHome ? "simple" : "full"));
+        setHomeStatMode(dcHome ? "full" : "simple");
+      } else {
+        setAwayStatMode("full");
+        setHomeStatMode("full");
+      }
       // Restore line-score innings + hits/errors from the persisted jsonb.
       // Manager flagged that filling these in lost the data on next edit
       // because they were never saved nor reloaded. Now they round-trip.
