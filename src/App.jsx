@@ -13895,7 +13895,12 @@ function BoxScoreEntry({ onClose, captainTeam="", preloadGame=null }) {
         setAwayStatMode(dcAway ? "full" : (dcHome ? "simple" : "full"));
         setHomeStatMode(dcHome ? "full" : "simple");
       } else {
-        setAwayStatMode("simple"); setHomeStatMode("simple");
+        // League (Saturday) games open in FULL mode so the per-player stat grid
+        // is visible by default. It used to default to "simple", which HIDES the
+        // batter rows — so someone entering from the admin saw only the score and
+        // their "full team stats" never got a grid to go in (the Leones report).
+        // Score-only is still possible: just leave the grid empty and save.
+        setAwayStatMode("full"); setHomeStatMode("full");
       }
     }
     setSaveMsg(null);
